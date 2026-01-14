@@ -1,12 +1,8 @@
 from typing import Optional, Union, Any
 import json
-import typer
 from pydantic import BaseModel
+from logging import Logger
 from rich.console import Console
-from logging import Logger
-
-from typing import Optional, Union
-from logging import Logger
 
 def debug_print_model(
     model: Union[BaseModel, dict, list, Any],

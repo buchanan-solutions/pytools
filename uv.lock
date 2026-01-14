@@ -361,7 +361,12 @@ dev = [
 ]
 pydantic = [
     { name = "pydantic" },
+    { name = "rich" },
+]
+pydantic-settings = [
+    { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "rich" },
 ]
 typer = [
     { name = "python-dotenv" },
@@ -371,19 +376,26 @@ typer = [
 
 [package.metadata]
 requires-dist = [
-    { name = "icecream", marker = "extra == 'debugging'", specifier = ">=2.1.0" },
+    { name = "icecream", marker = "extra == 'debugging'", specifier = ">=2.1.9" },
     { name = "isort", marker = "extra == 'dev'", specifier = ">=6.0.1" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.17.0" },
     { name = "pydantic", marker = "extra == 'pydantic'", specifier = ">=2.0.0" },
-    { name = "pydantic-settings", marker = "extra == 'pydantic'", specifier = ">=2.0.0" },
+    { name = "pydantic-settings", marker = "extra == 'pydantic-settings'", specifier = ">=2.0.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.2" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23.0" },
     { name = "python-dotenv", marker = "extra == 'typer'", specifier = ">=1.0.1" },
-    { name = "pytools", extras = ["typer", "pydantic", "debugging"], marker = "extra == 'all'" },
+    { name = "pytools", extras = ["core"], marker = "extra == 'debugging'" },
+    { name = "pytools", extras = ["core"], marker = "extra == 'fastapi'" },
+    { name = "pytools", extras = ["core"], marker = "extra == 'pydantic'" },
+    { name = "pytools", extras = ["core"], marker = "extra == 'pydantic-settings'" },
+    { name = "pytools", extras = ["core"], marker = "extra == 'typer'" },
+    { name = "pytools", extras = ["pydantic"], marker = "extra == 'pydantic-settings'" },
+    { name = "pytools", extras = ["typer", "pydantic-settings", "debugging"], marker = "extra == 'all'" },
+    { name = "rich", marker = "extra == 'pydantic'", specifier = ">=14.2.0" },
     { name = "rich", marker = "extra == 'typer'", specifier = ">=14.2.0" },
     { name = "typer", marker = "extra == 'typer'", specifier = ">=0.20.0" },
 ]
-provides-extras = ["typer", "pydantic", "debugging", "dev", "all"]
+provides-extras = ["core", "pydantic", "pydantic-settings", "typer", "debugging", "fastapi", "dev", "all"]
 
 [[package]]
 name = "rich"

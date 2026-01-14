@@ -28,11 +28,10 @@ typer = [
 ]
 debugging = [
     "pytools[core]",
-    "icecream>=2.1.0",
+    "icecream>=2.1.9",
 ]
 fastapi = [
     "pytools[core]",
-    "icecream>=2.1.0",
 ]
 
 # Development tools
