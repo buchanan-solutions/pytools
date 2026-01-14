@@ -1,0 +1,15 @@
+---
+name: file-identification
+description: File identification for developer experience
+---
+
+# Overview
+
+At the top of any file include a one-line comment that specified the location of the file from the repo root. E.g.:
+
+```python
+# ./src/pytools/core/some_func.py
+
+def some_func():
+    pass
+```

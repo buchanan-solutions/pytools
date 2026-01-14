@@ -1,0 +1,79 @@
+from typing import Optional, Union, Any
+import json
+import typer
+from pydantic import BaseModel
+from rich.console import Console
+from logging import Logger
+
+from typing import Optional, Union
+from logging import Logger
+
+def debug_print_model(
+    model: Union[BaseModel, dict, list, Any],
+    *,
+    debug: bool = False,
+    console: Optional[Console] = None,
+    logger: Optional[Logger] = None,
+    log_level: Optional[str] = "DEBUG",
+    **kwargs: Any,
+) -> None:
+    """
+    Print a Pydantic model, dict, or list of models respecting rich and debug settings.
+
+    Args:
+        model: Pydantic model, dict, or list of models/dicts
+        debug: Override debug flag
+        console: Optional Rich console to use; if None, one is created
+        logger: Optional Logger to use
+        log_level: Log level for logger
+    """
+    if not debug:
+        return
+
+    # Determine object title
+    if isinstance(model, list):
+        if model:
+            if isinstance(model[0], BaseModel):
+                object_title = model[0].__class__.__name__
+            elif isinstance(model[0], dict):
+                object_title = "Dict"
+            else:
+                object_title = "Object"
+        else:
+            object_title = "List"
+    elif isinstance(model, BaseModel):
+        object_title = model.__class__.__name__
+    elif isinstance(model, dict):
+        object_title = "Dict"
+    else:
+        object_title = "Object"
+
+    # TODO: Add logger support
+    if console:
+        from .print import pretty_console, pretty_model
+
+        if isinstance(model, list):
+            if model and (isinstance(model[0], BaseModel) or isinstance(model[0], dict)):
+                for i, item in enumerate(model):
+                    pretty_model(item, title=object_title, console=console, panel=kwargs.get('panel', False))
+            else:
+                pretty_console(model, title=object_title, console=console)
+        elif isinstance(model, (BaseModel, dict)):
+            pretty_model(model, title=object_title, console=console, panel=kwargs.get('panel', False))
+        else:
+            pretty_console(model, title=object_title, console=console)
+    else:
+        print(f"{object_title}:")
+        if isinstance(model, list):
+            if model and isinstance(model[0], BaseModel):
+                for i, item in enumerate(model):
+                    print(f"Object {i+1}:")
+                    print(item.model_dump_json(indent=2))
+            else:
+                print(json.dumps(model, indent=2, default=str))
+        elif isinstance(model, BaseModel):
+            print(model.model_dump_json(indent=2))
+        elif isinstance(model, dict):
+            print(json.dumps(model, indent=2, default=str))
+        else:
+            print(json.dumps(model, indent=2, default=str))

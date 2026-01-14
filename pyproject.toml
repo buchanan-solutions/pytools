@@ -1,0 +1,75 @@
+[project]
+name = "pytools"
+version = "0.1.0"
+description = "Common tooling for Typer, Pydantic, and Debugging"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.optional-dependencies]
+# Individual submodules
+# Base submodule for logic shared across the library
+core = []
+pydantic = [
+    "pytools[core]",
+    "rich>=14.2.0",
+    "pydantic>=2.0.0",
+]
+pydantic-settings = [
+    "pytools[core]",
+    "pytools[pydantic]",
+    "pydantic-settings>=2.0.0",
+]
+typer = [
+    "pytools[core]",
+    "rich>=14.2.0",
+    "typer>=0.20.0",
+    "python-dotenv>=1.0.1",
+]
+debugging = [
+    "pytools[core]",
+    "icecream>=2.1.0",
+]
+fastapi = [
+    "pytools[core]",
+    "icecream>=2.1.0",
+]
+
+# Development tools
+dev = [
+    "mypy>=1.17.0",
+    "isort>=6.0.1",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=0.23.0",
+]
+# The "Install Everything" option
+all = [
+    "pytools[typer,pydantic-settings,debugging]"
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pytools"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = [
+    "./tests",
+]
+python_files = ["test_*.py"]
+markers = [
+    "http: tests related to the httpx client",
+    "objects: tests related to Object primitive",
+    "property: tests related to Property primitive",
+    "integration: tests requiring a real graph connection",
+    "graph: Tests for the actual Graph class",
+    "asyncio: Tests for any async functionality",
+    "auth: Tests for authentication"
+]
+addopts = "-ra"
+log_cli = false
+log_cli_level = "INFO"
+log_cli_format = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
