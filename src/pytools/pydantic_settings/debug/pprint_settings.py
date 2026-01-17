@@ -5,9 +5,10 @@ from rich.panel import Panel
 from rich.text import Text
 from rich.tree import Tree
 
-from .internal import _add_model_to_tree
+from pytools.pydantic_settings.utils.internal import _add_model_to_tree
 
-def print_settings_panel(
+
+def pprint_settings(
     model: BaseModel,
     *,
     console: Console | None = None,
