@@ -1,9 +1,11 @@
-from typing import Optional, Union
 from logging import Logger
+from typing import Optional, Union
+
 from rich.console import Console, ConsoleRenderable
 from rich.text import Text
 
-def debug_print(
+
+def pprint(
     message: Union[str, ConsoleRenderable],
     style: Optional[str] = None,
     *,
