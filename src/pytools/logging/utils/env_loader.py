@@ -2,7 +2,7 @@
 import logging
 from pathlib import Path
 
-from pytools.logging.utils.utils import is_valid_level, resolve_log_level
+from .levels import is_valid_level, resolve_log_level
 
 log = logging.getLogger(__name__)
 

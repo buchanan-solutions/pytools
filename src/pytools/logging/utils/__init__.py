@@ -10,16 +10,17 @@ from .config_path import (
 from .env_loader import load_logging_env
 from .format_for_log import format_for_log
 from .get_logger import get_logger
+from .levels import get_logger_levels, is_valid_level, resolve_log_level
 from .log_object import log_object
 from .logger_specs import parse_logger_level_specs
-from .resolve_log_level import resolve_log_level
 from .rich_log import rich_log
-from .utils import get_logger_levels, is_valid_level
 
 __all__ = [
     "log_object",
     "DEFAULT_LOGGING_ENV_FILENAME",
     "child_logger_function",
+    "get_logger_levels",
+    "is_valid_level",
     "find_logging_config_file",
     "format_for_log",
     "get_logger",

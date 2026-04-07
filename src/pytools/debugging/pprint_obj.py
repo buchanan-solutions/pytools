@@ -3,6 +3,8 @@ from logging import Logger
 from typing import Any, Optional
 
 from rich.console import Console
+
+from pytools.logging.utils import resolve_log_level
 from rich.panel import Panel
 from rich.pretty import Pretty
 
@@ -124,6 +126,6 @@ def pprint_obj(
 
     # --- CASE 3: Logger or print fallback ---
     if logger:
-        logger.log(log_level, text)
+        logger.log(resolve_log_level(log_level), text)
     else:
         print(text)

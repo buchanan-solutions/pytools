@@ -1,7 +1,7 @@
 import logging
 import re
 
-from pytools.logging.utils.utils import resolve_log_level
+from .levels import resolve_log_level
 
 
 def rich_log(log: logging.Logger, level: int | str, msg: str, rich: bool):

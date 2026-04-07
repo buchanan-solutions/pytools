@@ -21,22 +21,23 @@ def deprecated(reason: str = ""):
         if is_async:
 
             @functools.wraps(func)
-            async def wrapper(*args, **kwargs):
+            async def async_wrapper(*args, **kwargs):
                 cls_name = get_class_name(args)
                 msg = f"{cls_name + '.' if cls_name else ''}{func.__name__} is deprecated. {reason}"
                 warnings.warn(msg, DeprecationWarning, stacklevel=2)
                 logger.warning(msg)
                 return await func(*args, **kwargs)
-        else:
 
-            @functools.wraps(func)
-            def wrapper(*args, **kwargs):
-                cls_name = get_class_name(args)
-                msg = f"{cls_name + '.' if cls_name else ''}{func.__name__} is deprecated. {reason}"
-                warnings.warn(msg, DeprecationWarning, stacklevel=2)
-                logger.warning(msg)
-                return func(*args, **kwargs)
+            return async_wrapper
 
-        return wrapper
+        @functools.wraps(func)
+        def sync_wrapper(*args, **kwargs):
+            cls_name = get_class_name(args)
+            msg = f"{cls_name + '.' if cls_name else ''}{func.__name__} is deprecated. {reason}"
+            warnings.warn(msg, DeprecationWarning, stacklevel=2)
+            logger.warning(msg)
+            return func(*args, **kwargs)
+
+        return sync_wrapper
 
     return decorator

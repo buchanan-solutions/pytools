@@ -1,57 +1,90 @@
 [project]
-name = "pytools"
-version = "0.2.0"
-description = "Common tooling for Typer, Pydantic, and Debugging"
+name = "buchanan-solutions-pytools"
+version = "0.2.3"
+authors = [
+  { name="Alex Buchanan", email="alex@buchanansolutions.ca" },
+]
+description = "Helpful tools for Logging, Typer, Pydantic, and Debugging"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Utilities",
+    "Typing :: Typed",
+]
 
-[project.optional-dependencies]
-# Individual submodules
-# Base submodule for logic shared across the library
-core = []
-pydantic = [
-    "pytools[core]",
+license = "MIT"
+license-files = ["LICENSE.md"]
+dependencies = [
     "rich>=14.2.0",
     "pydantic>=2.0.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/buchanan-solutions/pytools"
+Issues = "https://github.com/buchanan-solutions/pytools/issues"
+
+
+[project.optional-dependencies]
+core = []
+pydantic = []
 pydantic-settings = [
-    "pytools[core]",
-    "pytools[pydantic]",
     "pydantic-settings>=2.0.0",
 ]
 typer = [
-    "pytools[core]",
-    "rich>=14.2.0",
     "typer>=0.20.0",
     "python-dotenv>=1.0.1",
 ]
 debugging = [
-    "pytools[core]",
     "icecream>=2.1.9",
 ]
 fastapi = [
-    "pytools[core]",
+    "fastapi>=0.115.0",
 ]
 
-# Development tools
+[dependency-groups]
 dev = [
     "mypy>=1.17.0",
     "isort>=6.0.1",
     "pytest>=9.0.2",
     "pytest-asyncio>=0.23.0",
-]
-# The "Install Everything" option
-all = [
-    "pytools[typer,pydantic-settings,debugging]"
+    "hatch>=1.16.5",
+    "pyright>=1.1.408",
+    "ruff>=0.15.9",
 ]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[project.scripts]
+pytools-extract-imports = "pytools.cli.extract_imports:main"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/pytools"]
+
+# Ruff
+
+[tool.ruff]
+# Target version (matches your project)
+target-version = "py313"
+line-length = 99
+
+[tool.ruff.lint]
+# "E" (Error), "F" (Pyflakes), "I" (Isort), "B" (Bugbear)
+select = ["E", "F", "I", "B", "UP"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# Pytest
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

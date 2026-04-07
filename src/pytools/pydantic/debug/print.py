@@ -1,5 +1,3 @@
-from typing import Optional, Union
-
 from pydantic import BaseModel
 from rich.console import Console
 from rich.panel import Panel
@@ -7,11 +5,11 @@ from rich.pretty import Pretty
 
 
 def pretty_model(
-    model: Union[BaseModel, dict],
+    model: BaseModel | dict,
     *,
-    title: Optional[str] = None,
-    console: Optional[Console] = None,
-    panel: Optional[bool] = False,
+    title: str | None = None,
+    console: Console | None = None,
+    panel: bool = False,
 ) -> None:
     """
     Pretty print a Pydantic model or dict in a blue panel.
@@ -28,7 +26,7 @@ def pretty_model(
     else:
         model_dict = model
         default_title = "Dict"
-    
+
     print_obj = None
     if panel:
         print_obj = Panel(
@@ -41,5 +39,5 @@ def pretty_model(
         )
     else:
         print_obj = Pretty(model_dict, expand_all=True, indent_guides=True)
-    
+
     console.print(print_obj)

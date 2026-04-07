@@ -1,8 +1,9 @@
 import logging
 
-from pytools.logging.utils.utils import resolve_log_level
 from rich.console import Console
 from rich.pretty import Pretty
+
+from pytools.logging.utils import resolve_log_level
 
 
 def log_object(

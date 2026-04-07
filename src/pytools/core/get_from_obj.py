@@ -1,13 +1,14 @@
 # src/pytools/core/get_from_obj.py
-from typing import Type, TypeVar, Optional, Any, Mapping
+from typing import Any, Callable, Mapping, Optional, Type, TypeVar, cast
 
 T = TypeVar("T")
+
 
 def get_from_obj(
     obj: Optional[Mapping[str, Any]] = None,
     key: str = "",
-    typ: Type[T] = None,
-    **kwargs
+    typ: Optional[Type[T]] = None,
+    **kwargs: Any,
 ) -> T:
     """
     Fetch a value from a context-like object or kwargs and ensure it is of the expected type.
@@ -40,10 +41,11 @@ def get_from_obj(
         raise KeyError(f"Key '{key}' not found in context or kwargs")
 
     # 4. Type check / cast
-    if typ and not isinstance(value, typ):
+    if typ is not None and not isinstance(value, typ):
         try:
-            value = typ(value)
+            ctor = cast(Callable[[Any], Any], typ)
+            value = ctor(value)
         except Exception as e:
             raise TypeError(f"Failed to cast key '{key}' value to type {typ}: {e}")
 
-    return value
+    return cast(T, value)

@@ -41,7 +41,7 @@ def pprint(
         if console:
             renderable = message
             if isinstance(message, str):
-                renderable = Text(message, style=style)
+                renderable = Text(message, style=style or "")
 
             console.print(renderable)
             return
@@ -55,8 +55,8 @@ def pprint(
 
         # --- CASE 3: Logger fallback ---
         if logger:
-            log_level = resolve_log_level(log_level)
-            logger.log(log_level, text)
+            level_no = resolve_log_level(log_level)
+            logger.log(level_no, text)
         else:
             print(text)
     else:

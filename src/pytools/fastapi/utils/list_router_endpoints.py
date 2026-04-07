@@ -2,6 +2,7 @@
 
 # Third Party
 from fastapi import APIRouter
+from starlette.routing import Route
 
 def list_router_endpoints(router: APIRouter) -> list[str]:
     """
@@ -22,8 +23,8 @@ def list_router_endpoints(router: APIRouter) -> list[str]:
     endpoint_variants = {}
     
     for route in router.routes:
-        if hasattr(route, 'path') and hasattr(route, 'methods'):
-            methods = getattr(route, 'methods', set())
+        if isinstance(route, Route):
+            methods = route.methods or set()
             original_path = route.path
             
             # Normalize path: remove trailing slash except for root "/"

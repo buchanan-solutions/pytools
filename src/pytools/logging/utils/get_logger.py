@@ -3,7 +3,10 @@ import logging
 
 
 def get_logger():
-    frame = inspect.currentframe().f_back
-    func_name = frame.f_code.co_name
-    mod_name = frame.f_globals["__name__"]
+    current = inspect.currentframe()
+    if current is None or current.f_back is None:
+        raise RuntimeError("Cannot determine caller frame for get_logger")
+    caller = current.f_back
+    func_name = caller.f_code.co_name
+    mod_name = caller.f_globals.get("__name__", "__main__")
     return logging.getLogger(f"{mod_name}.{func_name}")

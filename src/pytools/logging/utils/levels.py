@@ -1,6 +1,18 @@
 import logging
 
 
+def get_logger_levels() -> list[str]:
+    return sorted(logging.getLevelNamesMapping().keys())
+
+
+def is_valid_level(level: str | int) -> bool:
+    try:
+        resolve_log_level(level)
+        return True
+    except ValueError:
+        return False
+
+
 def resolve_log_level(level: str | int) -> int:
     """
     Takes a logging level as a string or int and returns a logging level int.

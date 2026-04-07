@@ -1,21 +1,24 @@
 from logging import Logger
-from typing import Any, Optional, Union
+from typing import Any
 
 from pydantic import BaseModel
 from rich.console import Console
 
+from pytools.logging.utils import resolve_log_level
 
-def _get_object_title(model: BaseModel, ovverride: Optional[str] = None) -> str:
+
+def _get_object_title(model: BaseModel, ovverride: str | None = None) -> str:
     return ovverride or model.__class__.__name__
 
+
 def pprint_model(
-    model: Union[BaseModel, dict, list, Any],
-    title: Optional[str] = None,
+    model: BaseModel | dict | list | Any,
+    title: str | None = None,
     *,
     debug: bool = False,
-    console: Optional[Console] = None,
-    logger: Optional[Logger] = None,
-    log_level: Optional[str] = "DEBUG",
+    console: Console | None = None,
+    logger: Logger | None = None,
+    log_level: str = "DEBUG",
     **kwargs: Any,
 ) -> None:
     """
@@ -34,36 +37,62 @@ def pprint_model(
     # Check if it's a BaseModel or list of BaseModels - handle specially
     if isinstance(model, BaseModel):
         object_title = _get_object_title(model, title)
-        
+
         if console:
             from .print import pretty_model
-            pretty_model(model, title=object_title, console=console, panel=kwargs.get('panel', False))
+
+            pretty_model(
+                model,
+                title=object_title,
+                console=console,
+                panel=kwargs.get("panel", False),
+            )
         else:
             if logger:
-                logger.log(log_level, f"{object_title}:\n{model.model_dump_json(indent=2)}")
+                logger.log(
+                    resolve_log_level(log_level or "DEBUG"),
+                    f"{object_title}:\n{model.model_dump_json(indent=2)}",
+                )
             else:
                 print(f"{object_title}:")
                 print(model.model_dump_json(indent=2))
         return
-    
+
     if isinstance(model, list) and model and isinstance(model[0], BaseModel):
         object_title = _get_object_title(model[0], title)
-        
+
         if console:
             from .print import pretty_model
-            for i, item in enumerate(model):
-                pretty_model(item, title=object_title, console=console, panel=kwargs.get('panel', False))
+
+            for _i, item in enumerate(model):
+                pretty_model(
+                    item,
+                    title=object_title,
+                    console=console,
+                    panel=kwargs.get("panel", False),
+                )
         else:
             if logger:
+                level_no = resolve_log_level(log_level or "DEBUG")
                 for i, item in enumerate(model):
-                    logger.log(log_level, f"Object {i+1}:\n{item.model_dump_json(indent=2)}")
+                    logger.log(
+                        level_no, f"Object {i + 1}:\n{item.model_dump_json(indent=2)}"
+                    )
             else:
                 print(f"{object_title}:")
                 for i, item in enumerate(model):
-                    print(f"Object {i+1}:")
+                    print(f"Object {i + 1}:")
                     print(item.model_dump_json(indent=2))
         return
 
     # For all other cases, delegate to pprint_obj
     from pytools.debugging.pprint_obj import pprint_obj
-    pprint_obj(model, debug=debug, console=console, logger=logger, log_level=log_level or "DEBUG", **kwargs)
+
+    pprint_obj(
+        model,
+        debug=debug,
+        console=console,
+        logger=logger,
+        log_level=log_level or "DEBUG",
+        **kwargs,
+    )

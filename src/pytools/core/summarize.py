@@ -1,5 +1,5 @@
 import json
-from collections.abc import Mapping, Iterable
+from collections.abc import Iterable, Mapping, Sequence
 from textwrap import indent
 
 def summarize_variable(var, name="var"):
@@ -69,7 +69,7 @@ def summarize_variable(var, name="var"):
     elif isinstance(var, list) and var and isinstance(var[0], Mapping):
         output.append(f"List of dicts structure (showing first item):")
         output.append(summarize_mapping(var[0]))
-    elif isinstance(var, Iterable) and not isinstance(var, (str, bytes)):
+    elif isinstance(var, Sequence) and not isinstance(var, (str, bytes)):
         output.append("Iterable of:")
         output.append(f"  {type(var[0]).__name__}" if var else "  unknown")
     else:

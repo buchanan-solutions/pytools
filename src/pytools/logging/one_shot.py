@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,11 @@ def one_shot(
     # use this to call the bootstrap, resolve,
     # 1) Define baseline state (no runtime side effects)
     state = bootstrap(
-        root_level=resolve_log_level(root_level),
+        root_level=(
+            logging.WARNING
+            if root_level is None
+            else resolve_log_level(root_level)
+        ),
         logger_levels=logger_levels,
         formatters=formatters,
         handlers=handlers,
@@ -33,8 +38,9 @@ def one_shot(
 
     # 2) Resolve env file path: CLI > LOGGING_CONFIG_FILE > {project}/logging.env
     config_path = resolve_logging_env_path(logging_config_file_path)
-    path_exists = bool(config_path and Path(config_path).expanduser().is_file())
-    file_levels = load_logging_env(config_path) if path_exists else {}
+    file_levels: dict[str, int] = {}
+    if config_path and Path(config_path).expanduser().is_file():
+        file_levels = load_logging_env(config_path)
 
     # Additive: file levels, then CLI overrides win per key
     state = merge_logger_levels(state, {**file_levels, **logger_levels})
