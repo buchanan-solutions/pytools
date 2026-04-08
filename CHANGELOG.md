@@ -1,5 +1,13 @@
 # pytools
 
+## 0.2.4
+- updates documentation
+- moved console for default rich handler
+- fixed child_logger_function duplicate funciton namespace 
+
+## 0.2.3
+- more build fixes
+
 
 ## 0.2.2
 

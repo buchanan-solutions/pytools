@@ -6,7 +6,6 @@ import logging
 from pytools.logging.apply import apply_config, apply_state
 from pytools.logging.bootstrap import bootstrap
 from pytools.logging.export import export_config
-from pytools.logging.factories import default_console
 from pytools.logging.formatters.level_color_formatter import LevelColorFormatter
 from pytools.logging.formatters.styles import _LOGGER_STYLE
 from pytools.logging.loggable import Loggable
@@ -31,7 +30,6 @@ __all__ = [
     "apply_config",
     "apply_state",
     "bootstrap",
-    "default_console",
     "export_config",
     "merge_logger_levels",
     "merge_logger_specs",

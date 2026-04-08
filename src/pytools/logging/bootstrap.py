@@ -8,9 +8,6 @@ from typing import Any
 
 from pytools.logging.state import LoggingState
 
-# _DEFAULT_HANDLER_REF = "pytools.logging.factories.create_rich_console_handler"
-# _DEFAULT_HANDLER_REF = "pytools.logging.factories.create_colored_level_handler"
-
 
 def bootstrap(
     *,
@@ -25,6 +22,11 @@ def bootstrap(
     Create baseline logging state: one default console handler and optional per-logger levels.
 
     Per-logger entries only set ``level`` so events propagate to the root handlers.
+
+    ``handlers`` must be ``dictConfig``-style definitions (nested dicts), not live
+    :class:`logging.Handler` instances. Custom handlers typically use
+    ``{"handler_id": {"()": "package.module.factory"}}`` where ``factory`` returns a
+    handler. See ``USAGE.md`` in the ``pytools.logging`` package source tree.
     """
 
     default_handler = "pytools.logging.factories.create_colored_level_handler"

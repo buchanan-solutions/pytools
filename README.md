@@ -27,11 +27,31 @@ uv add "pytools[all] @ git+ssh://git@github.com/buchanan-solutions/pytools.git"
 | `pydantic-settings` | Environment management and config loading. | `pydantic-settings` |
 | `debugging` | Enhanced print utilities and object inspection. | `icecream` |
 
-## 💡 Usage
+## pytools.logging
 
-### Typer Context Helper
+Phased logging: build a pure `LoggingState` with `bootstrap`, adjust it, then call `apply_state` to activate the stdlib runtime. The same state can be exported for worker processes (for example Uvicorn `log_config`).
 
-Easily grab objects from the Typer context in nested commands:
+**Quick usage:**
+
+```python
+import logging
+
+from pytools.logging import bootstrap, merge_logger_levels, set_root_level
+from pytools.logging.apply import apply_state
+
+state = bootstrap(root_level=logging.INFO, rich=True)
+state = merge_logger_levels(state, {"my.package": logging.DEBUG})
+state = set_root_level(state, logging.DEBUG)
+apply_state(state)
+```
+
+**Important — handlers are not objects in config:** `bootstrap(..., handlers=...)` and `LoggingState.handlers` follow the standard library’s `logging.config.dictConfig` shape. You pass **handler definitions** (dicts), not live `logging.Handler` instances. Custom handlers are wired with a **`"()": "dotted.import.path.to_callable"`** entry: that string must resolve to a **callable that returns a `logging.Handler`** (often a zero-argument function). At apply time, `dictConfig` imports that callable and invokes it. Closures over module-level state in your package are fine; the constraint is that the config tree itself must stay serializable as plain dicts and strings (so worker processes and `export_config` stay coherent).
+
+Default console handler when you omit `handlers`: colored stderr (`create_colored_level_handler`), or Rich (`create_rich_console_handler`) when `rich=True`.
+
+For step-by-step examples (CLI, Uvicorn, custom handler factories), see [src/pytools/logging/USAGE.md](./src/pytools/logging/USAGE.md).
+
+## pytools.typer
 
 ```python
 from pytools.typer.utils.get_from_ctx import get_from_ctx
@@ -39,20 +59,16 @@ from my_app.models import Config
 
 @app.command()
 def run(ctx: typer.Context):
-    # Traverses parent contexts automatically
     config = get_from_ctx(ctx, "config", Config)
-    ...
-
 ```
 
-### Enhanced Debugging
+## pytools.debugging
 
 ```python
 from pytools.debugging.debug_print import debug_print
 
 data = {"status": "success", "meta": [1, 2, 3]}
-debug_print(data) # Beautifully formatted terminal output
-
+debug_print(data)
 ```
 
 ## 🛠️ Development

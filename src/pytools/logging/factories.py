@@ -24,12 +24,6 @@ _LOG_THEME = Theme(
     }
 )
 
-default_console = Console(
-    force_terminal=True,
-    theme=_LOG_THEME,
-    width=None,  # None disables Rich's width constraint
-)
-
 
 def create_colored_level_handler() -> logging.Handler:
     """Rich console handler used as the default sink (import path stable for workers)."""
@@ -42,8 +36,15 @@ def create_colored_level_handler() -> logging.Handler:
     return handler
 
 
-def create_rich_console_handler(console: Console | None = None) -> logging.Handler:
+def create_rich_console_handler() -> logging.Handler:
     """Rich console handler used as the default sink (import path stable for workers)."""
+
+    console = Console(
+        force_terminal=True,
+        theme=_LOG_THEME,
+        width=None,  # None disables Rich's width constraint
+    )
+
     formatter = LevelColorFormatter(
         fmt=f"{_LOGGER_RICH_OPEN}%(name)s{_LOGGER_RICH_CLOSE} %(message)s",
         datefmt="%y/%m/%d %H:%M:%S",
@@ -54,7 +55,7 @@ def create_rich_console_handler(console: Console | None = None) -> logging.Handl
         omit_repeated_times=False,
         show_path=True,
         markup=True,
-        console=console or default_console,
+        console=console,
     )
     handler._log_render.show_time = True
     handler._log_render.time_format = "[%X]"

@@ -2,6 +2,43 @@
 
 Practical examples for using `pytools.logging`.
 
+## Why handler config uses import paths, not instances
+
+`bootstrap` and `LoggingState` describe logging the same way `logging.config.dictConfig` does: **nested dicts** whose values are JSON-serializable types (strings, numbers, dicts, lists). Handlers are described by entries such as:
+
+- `"()": "package.module.factory_fn"` — import `factory_fn` and call it (with optional extra keys passed as keyword arguments to that callable per dictConfig rules), and use the returned `logging.Handler`.
+- Or `"class": "logging.StreamHandler"` with constructor kwargs, as documented in the Python logging cookbook.
+
+Passing a pre-built `RichHandler(...)` or `StreamHandler(...)` object into `bootstrap(handlers=...)` does not work, because those objects are not part of the dictConfig schema and cannot be round-tripped through `export_config` for worker processes.
+
+**Pattern for Rich or other custom handlers:** implement a module-level function that constructs and returns the handler, and reference it by dotted path:
+
+```python
+# myapp/logging_handlers.py
+import logging
+
+from rich.console import Console
+from rich.logging import RichHandler
+
+
+def create_app_console_handler() -> logging.Handler:
+    console = Console(force_terminal=True)
+    h = RichHandler(console=console, rich_tracebacks=True, show_path=True)
+    h.setFormatter(logging.Formatter("(%(name)s) %(message)s"))
+    return h
+```
+
+```python
+state = bootstrap(
+    root_level=logging.INFO,
+    handlers={
+        "default": {"()": "myapp.logging_handlers.create_app_console_handler"},
+    },
+)
+```
+
+The factory may close over module-level constants; it must be importable under the same environment as the process that runs `apply_state` (or Uvicorn workers that receive `export_config(state)`).
+
 ## Example 1: Typer CLI (Single Process)
 
 ```python
@@ -71,6 +108,8 @@ uvicorn.run(
 )
 ```
 
+Workers receive a plain dict; every handler must still be reconstructible from strings (import paths and class names), which is why factory functions are the right abstraction.
+
 ## Example 3: Minimal Script
 
 ```python
@@ -86,6 +125,19 @@ apply_state(state)
 logging.getLogger("my.task").debug("ready")
 ```
 
+## Example 4: Default Rich console from bootstrap
+
+Use the built-in Rich factory instead of a custom one:
+
+```python
+import logging
+from pytools.logging import bootstrap
+from pytools.logging.apply import apply_state
+
+state = bootstrap(root_level=logging.INFO, rich=True)
+apply_state(state)
+```
+
 ## Notes
 
 - `bootstrap`, `resolve`, `mutate`, and `export` are data-oriented stages.
@@ -93,12 +145,12 @@ logging.getLogger("my.task").debug("ready")
 - Keep app-specific precedence rules in the application layer (for example `ai_server/cli.py`).
 - Default file discovery uses `{project_root}/.env.pytools_logging` when no explicit path or env var is provided.
 
-
-## Example 4: Inherited or Base Class this.log
+## Example 5: Inherited or Base Class `this.log`
 
 ```python
 import logging
 from abc import ABC
+
 
 class BaseABC(ABC):  # noqa: B024
     """
@@ -121,3 +173,7 @@ class BaseABC(ABC):  # noqa: B024
     def log(self):
         return logging.getLogger(f"{self.__module__}.{self.__class__.__name__}")
 ```
+
+## If you truly need a one-off instance
+
+Attach it **after** dictConfig, outside this state machine, for example `logging.getLogger().addHandler(my_handler)`. That bypasses `export_config` parity for whatever you attach manually—use factories when workers must match the main process.

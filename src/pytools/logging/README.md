@@ -3,6 +3,7 @@
 `pytools.logging` is a phased, state-driven logging subsystem.
 
 It is built for:
+
 - single-process scripts and CLIs
 - API servers (including Uvicorn workers)
 - deterministic cross-process logging behavior
@@ -11,13 +12,29 @@ It is built for:
 
 The package separates configuration from runtime mutation:
 
-1. `bootstrap(...)` defines baseline `LoggingState`
-2. `resolve_logging_env_path(...)` discovers optional `.env.pytools_logging` path
-3. mutate helpers update state (`merge_logger_levels`, `set_root_level`, etc.)
-4. `apply_state(...)` activates runtime logging via `dictConfig`
-5. `export_config(...)` serializes config for external runtimes
+1. `bootstrap(...)` defines baseline `LoggingState` (pure data; no I/O).
+2. `resolve_logging_env_path(...)` discovers optional `.env.pytools_logging` path.
+3. Mutate helpers update state (`merge_logger_levels`, `set_root_level`, etc.).
+4. `apply_state(...)` activates runtime logging via `logging.config.dictConfig`.
+5. `export_config(...)` serializes state to a dict for other processes (for example Uvicorn `log_config`).
 
-Only `apply_config(...)` / `apply_state(...)` perform side effects.
+Only `apply_config(...)` / `apply_state(...)` perform logging side effects.
+
+## Handlers: dictConfig shape and factory callables
+
+`LoggingState.handlers` is a mapping of **handler id → handler definition dict**, in the same sense as the `handlers` key in `logging.config.dictConfig`.
+
+- You do **not** put a constructed `logging.Handler` instance inside `LoggingState`. The pipeline compiles state to a dict and passes it to `dictConfig`, which expects class paths, factory callables identified by import string, or stdlib-supported patterns—not arbitrary live objects.
+- For a custom sink, define a **factory**: a callable (typically with no parameters) that **returns** a `Handler`. Reference it with the `"()"` key and a **dotted import path** string, for example `{"default": {"()": "myapp.logging_handlers.build_console_handler"}}`. At apply time, the logging framework imports `build_console_handler` and calls it. Using closures over module-level configuration in that module is fine; what must not be embedded in the state is the handler instance itself.
+
+Default handler when `bootstrap` is called without `handlers`:
+
+- `rich=False`: `pytools.logging.factories.create_colored_level_handler`
+- `rich=True`: `pytools.logging.factories.create_rich_console_handler`
+
+When you pass `handlers=...`, `bootstrap` attaches **all** keys in that dict to the root (same as default behavior: root uses every handler id you define).
+
+See [USAGE.md](./USAGE.md) for end-to-end examples (including Typer and custom factories). See [API.md](./API.md) for a full symbol-level inventory.
 
 ## Core Types and Modules
 
@@ -25,9 +42,9 @@ Only `apply_config(...)` / `apply_state(...)` perform side effects.
 - `bootstrap.py`: pure baseline state definition
 - `resolve.py`: path discovery (`explicit > env var > project_root/.env.pytools_logging`)
 - `mutate.py`: controlled, copy-safe state overlays
-- `export.py`: pure `LoggingState -> dictConfig`
+- `export.py`: pure `LoggingState` → `dictConfig` mapping
 - `apply.py`: explicit runtime activation boundary
-- `factories.py`: stable callable factories referenced by `dictConfig`
+- `factories.py`: stable callable factories referenced by dictConfig `"()"` entries
 
 ## Quickstart
 
@@ -46,6 +63,7 @@ apply_state(state)
 ## Path Resolution Behavior
 
 `resolve_logging_env_path(...)` uses:
+
 1. explicit path argument
 2. `PYTOOLS_LOGGING_CONFIG_FILE`
 3. `{project_root}/.env.pytools_logging`
@@ -53,13 +71,12 @@ apply_state(state)
 If none exists, it returns `None` and the app continues safely without file-based overrides.
 
 ## Debugging the Logging System
-In a consuming applicaiton, if you want to debug the actual logging system's initialization (resolve, mutate, export, etc.) you must pass in the pytools.logging.* logger specs into the bootstrap (or one_shot) as `.env.pytools_logging` or other env vars do not get set up in one_shot (or through system lifecycle) by bootstrap itself.
 
-Alternatively, you can set using Pythons default logging setLevel before your run any bootstrap or logging system commands:
+In a consuming application, if you want to debug initialization (resolve, mutate, export, etc.), pass `pytools.logging.*` logger specs into `bootstrap` (or `one_shot`); `.env.pytools_logging` alone does not change bootstrap defaults by itself.
+
+Alternatively, set levels before bootstrap:
 
 ```python
-# ./src/your/package/__init__.py
-
 import logging
 
 logging.getLogger("pytools.logging").setLevel(logging.DEBUG)
@@ -67,4 +84,5 @@ logging.getLogger("pytools.logging").setLevel(logging.DEBUG)
 
 ## See Also
 
-- [Usage examples](./USAGE.md)
+- [Usage examples and handler factories](./USAGE.md)
+- [API inventory](./API.md)
