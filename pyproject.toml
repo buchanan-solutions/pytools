@@ -1,6 +1,6 @@
 [project]
 name = "buchanan-solutions-pytools"
-version = "0.2.3"
+version = "0.2.4"
 authors = [
   { name="Alex Buchanan", email="alex@buchanansolutions.ca" },
 ]
@@ -49,8 +49,6 @@ fastapi = [
 
 [dependency-groups]
 dev = [
-    "mypy>=1.17.0",
-    "isort>=6.0.1",
     "pytest>=9.0.2",
     "pytest-asyncio>=0.23.0",
     "hatch>=1.16.5",
